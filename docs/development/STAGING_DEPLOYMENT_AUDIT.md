@@ -30,21 +30,25 @@
 
 ### B. Persistence & Storage
 - **PASS (with external prerequisite)**: S3 adapter (`@aws-sdk/client-s3`) fails fast in production if `STORAGE_PROVIDER=s3` is missing bucket/keys; if `STORAGE_PROVIDER=local` is used in production, server logs a warning requiring a persistent disk mount.
-- **PASS (with external prerequisite)**: MongoDB connection detects standalone vs replica-set topology. Staging/Production must provide a MongoDB Atlas replica-set URI so multi-document transactions (`ClientSession`) run with snapshot isolation.
+- **PASS (Verified on MongoDB Atlas)**: `connectDatabase` enforces `REQUIRE_MONGODB_TRANSACTIONS=true` in staging/production and detects replica-set support via `admin.command({ hello: 1 })`. Live read-only verification against Atlas (`dbName: fleetsphere2_0`) returned `connected: true`, `pingOk: true`, `transactionsSupported: true`, and `disconnectedCleanly: true`.
 
 ### C. Build & Runtime Verification (Observed Results)
-1. **Production Secret Guard**: Blocked placeholder secret at startup (`Blocked weak prod secret...`).
-2. **Production Mode Staging Smoke (`NODE_ENV=production`, `PORT=5059`)**:
+1. **Production Secret Guard**: Blocked placeholder secret at startup (`Blocked weak prod secret...`) and enforces `COOKIE_SECURE=true` in staging/production and whenever `COOKIE_SAME_SITE=none`.
+2. **Live MongoDB Atlas Verification (Read-Only)**:
+   - `connectDatabase(env.MONGODB_URI, { requireTransactions: true })`: `connected: true`, `dbName: "fleetsphere2_0"`, `transactionsSupported: true`
+   - `admin().command({ ping: 1 })`: `pingOk: true`
+   - `disconnectDatabase()`: `disconnectedCleanly: true`
+3. **Production Mode Staging Smoke (`NODE_ENV=production`, `PORT=5059`)**:
    - `GET /api/v1/health/live` -> `200` (Helmet headers verified)
    - `GET /api/v1/health/ready` -> `200` (`database: connected`)
    - `GET /api/v1/vehicles` -> `401`
    - `GET /api/v1/audit-logs` -> `401`
-3. **ESLint**: `npm run lint --workspace=server` (0 errors), `npm run lint --workspace=client` (0 errors).
-4. **Automated Tests**:
-   - Server Vitest: 3 files, 12/12 tests passed (`auth_and_tenancy.test.js`, `fleet_workflows.test.js`, `hardening.test.js`).
+4. **ESLint**: `npm run lint --workspace=server` (0 errors), `npm run lint --workspace=client` (0 errors).
+5. **Automated Tests**:
+   - Server Vitest: 4 files, 21/21 tests passed (`env_and_transactions.test.js`, `auth_and_tenancy.test.js`, `fleet_workflows.test.js`, `hardening.test.js`).
    - Client Vitest: 1 file, 4/4 tests passed (`app.test.jsx`).
-5. **Frontend Production Build (`npm run build --workspace=client`)**:
-   - Succeeded cleanly in `18.09s` with chunk-split bundles (`index`: `381.83 kB`, `vendor-react`: `88.04 kB`, `vendor-forms`: `151.81 kB`, `vendor-charts`: `406.83 kB`, `vendor-maplibre`: `1,054.11 kB`).
+6. **Frontend Production Build (`npm run build --workspace=client`)**:
+   - Succeeded cleanly in `18.92s–19.11s` with chunk-split bundles (`index`: `381.83 kB`, `vendor-react`: `88.04 kB`, `vendor-forms`: `151.81 kB`, `vendor-charts`: `406.83 kB`, `vendor-maplibre`: `1,054.11 kB`).
 
 ---
 
@@ -64,5 +68,6 @@
 
 ## 4. Remaining External Deployment Dependencies
 
-- Actual live cloud deployment to Vercel, Render, MongoDB Atlas, and S3 was not executed from this local workspace because external cloud accounts and credentials are not provisioned here.
+- Live MongoDB Atlas replica-set connectivity and transaction support (`dbName: fleetsphere2_0`) have been verified via read-only smoke testing.
+- Actual live cloud deployment to Vercel, Render, and S3 object storage has not yet been executed from this local workspace.
 - Map tiles (`VITE_MAP_STYLE_URL`), routing API (`ROUTING_PROVIDER`), and SMTP email (`SMTP_HOST`) remain optional credentialed integrations documented in [KNOWN_LIMITATIONS.md](./KNOWN_LIMITATIONS.md).
