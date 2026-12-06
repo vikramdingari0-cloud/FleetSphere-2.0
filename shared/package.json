@@ -1,0 +1,11 @@
+{
+  "name": "@fleetsphere/shared",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./constants.js",
+  "exports": {
+    ".": "./constants.js",
+    "./constants": "./constants.js"
+  }
+}

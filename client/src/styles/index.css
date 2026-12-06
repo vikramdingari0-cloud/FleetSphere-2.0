@@ -1,0 +1,42 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme {
+  --color-cream-canvas: #F6F0E7;
+  --color-cream-elevated: #FFFCF7;
+  --color-cream-muted: #EDE4D9;
+
+  --color-crimson-primary: #B91F35;
+  --color-crimson-dark: #8F1428;
+  --color-crimson-hover: #A3192D;
+  --color-crimson-soft: #F7E3E5;
+
+  --color-obsidian: #151515;
+  --color-charcoal: #202020;
+  --color-graphite: #303030;
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F6F0E7;
+    color: #151515;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

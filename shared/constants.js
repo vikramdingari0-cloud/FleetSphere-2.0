@@ -1,0 +1,195 @@
+/**
+ * Shared domain constants, enumerations, state transition rules,
+ * and approved design tokens for FleetSphere 2.0.
+ */
+
+export const ROLES = Object.freeze({
+  SUPER_ADMIN: 'SUPER_ADMIN',
+  FLEET_MANAGER: 'FLEET_MANAGER',
+  BRANCH_MANAGER: 'BRANCH_MANAGER',
+  DRIVER: 'DRIVER',
+  FINANCE_OFFICER: 'FINANCE_OFFICER',
+});
+
+export const ROLE_LABELS = Object.freeze({
+  SUPER_ADMIN: 'Platform Control Center',
+  FLEET_MANAGER: 'Fleet Operations Center',
+  BRANCH_MANAGER: 'Branch Operations',
+  DRIVER: 'My Journey',
+  FINANCE_OFFICER: 'Financial Control Center',
+});
+
+export const VEHICLE_STATUS = Object.freeze({
+  AVAILABLE: 'AVAILABLE',
+  ASSIGNED: 'ASSIGNED',
+  ON_TRIP: 'ON_TRIP',
+  MAINTENANCE: 'MAINTENANCE',
+  INACTIVE: 'INACTIVE',
+  RETIRED: 'RETIRED',
+});
+
+export const VEHICLE_TRANSITIONS = Object.freeze({
+  AVAILABLE: ['ASSIGNED', 'MAINTENANCE', 'INACTIVE', 'RETIRED'],
+  ASSIGNED: ['AVAILABLE', 'ON_TRIP', 'MAINTENANCE', 'INACTIVE'],
+  ON_TRIP: ['AVAILABLE', 'ASSIGNED', 'MAINTENANCE'],
+  MAINTENANCE: ['AVAILABLE', 'INACTIVE', 'RETIRED'],
+  INACTIVE: ['AVAILABLE', 'MAINTENANCE', 'RETIRED'],
+  RETIRED: [],
+});
+
+export const VEHICLE_TYPES = Object.freeze([
+  'SEDAN',
+  'SUV',
+  'VAN',
+  'PICKUP',
+  'TRUCK',
+  'SEMI_TRUCK',
+  'BUS',
+  'EV_VAN',
+  'OTHER',
+]);
+
+export const FUEL_TYPES = Object.freeze([
+  'PETROL',
+  'DIESEL',
+  'ELECTRIC',
+  'HYBRID',
+  'CNG',
+  'LPG',
+]);
+
+export const LICENSE_CLASSES = Object.freeze([
+  'LIGHT',
+  'MEDIUM',
+  'HEAVY',
+  'PASSENGER',
+  'HAZMAT',
+]);
+
+/**
+ * License class hierarchy & compatibility matrix per vehicle type.
+ */
+export const VEHICLE_REQUIRED_LICENSES = Object.freeze({
+  SEDAN: ['LIGHT', 'MEDIUM', 'HEAVY', 'PASSENGER'],
+  SUV: ['LIGHT', 'MEDIUM', 'HEAVY', 'PASSENGER'],
+  VAN: ['LIGHT', 'MEDIUM', 'HEAVY', 'PASSENGER'],
+  EV_VAN: ['LIGHT', 'MEDIUM', 'HEAVY', 'PASSENGER'],
+  PICKUP: ['LIGHT', 'MEDIUM', 'HEAVY'],
+  TRUCK: ['MEDIUM', 'HEAVY', 'HAZMAT'],
+  SEMI_TRUCK: ['HEAVY', 'HAZMAT'],
+  BUS: ['PASSENGER', 'HEAVY'],
+  OTHER: ['LIGHT', 'MEDIUM', 'HEAVY'],
+});
+
+export const EMPLOYMENT_STATUS = Object.freeze({
+  ACTIVE: 'ACTIVE',
+  ON_LEAVE: 'ON_LEAVE',
+  SUSPENDED: 'SUSPENDED',
+  TERMINATED: 'TERMINATED',
+});
+
+export const ASSIGNMENT_STATUS = Object.freeze({
+  SCHEDULED: 'SCHEDULED',
+  ACTIVE: 'ACTIVE',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+});
+
+export const TRIP_STATUS = Object.freeze({
+  PLANNED: 'PLANNED',
+  SCHEDULED: 'SCHEDULED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+});
+
+export const TRIP_TRANSITIONS = Object.freeze({
+  PLANNED: ['SCHEDULED', 'IN_PROGRESS', 'CANCELLED'],
+  SCHEDULED: ['IN_PROGRESS', 'CANCELLED'],
+  IN_PROGRESS: ['COMPLETED', 'CANCELLED'],
+  COMPLETED: [],
+  CANCELLED: [],
+});
+
+export const MAINTENANCE_TYPES = Object.freeze([
+  'PREVENTIVE',
+  'CORRECTIVE',
+  'EMERGENCY',
+  'INSPECTION',
+]);
+
+export const MAINTENANCE_STATUS = Object.freeze({
+  SCHEDULED: 'SCHEDULED',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+});
+
+export const INCIDENT_CATEGORIES = Object.freeze([
+  'COLLISION',
+  'MECHANICAL',
+  'TRAFFIC_VIOLATION',
+  'CARGO_DAMAGE',
+  'THEFT',
+  'WEATHER',
+  'OTHER',
+]);
+
+export const INCIDENT_STATUS = Object.freeze({
+  REPORTED: 'REPORTED',
+  UNDER_INVESTIGATION: 'UNDER_INVESTIGATION',
+  RESOLVED: 'RESOLVED',
+  CLOSED: 'CLOSED',
+});
+
+export const EXPENSE_CATEGORIES = Object.freeze([
+  'FUEL',
+  'MAINTENANCE',
+  'TOLLS',
+  'REPAIRS',
+  'DRIVER_ALLOWANCES',
+  'OTHER',
+]);
+
+export const EXPENSE_STATUS = Object.freeze({
+  SUBMITTED: 'SUBMITTED',
+  UNDER_REVIEW: 'UNDER_REVIEW',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+});
+
+export const DOCUMENT_CATEGORIES = Object.freeze([
+  'VEHICLE_REGISTRATION',
+  'INSURANCE',
+  'INSPECTION_CERTIFICATE',
+  'DRIVER_LICENSE',
+  'FUEL_RECEIPT',
+  'EXPENSE_RECEIPT',
+  'INCIDENT_EVIDENCE',
+  'MAINTENANCE_INVOICE',
+  'OTHER',
+]);
+
+export const NOTIFICATION_TYPES = Object.freeze([
+  'ASSIGNMENT_CREATED',
+  'TRIP_STATUS_CHANGED',
+  'MAINTENANCE_REMINDER',
+  'LICENSE_EXPIRY',
+  'DOCUMENT_EXPIRY',
+  'INCIDENT_REPORTED',
+  'EXPENSE_DECISION',
+  'SYSTEM',
+]);
+
+export const APPROVED_PALETTE = Object.freeze({
+  CREAM_CANVAS: '#F6F0E7',
+  CREAM_ELEVATED: '#FFFCF7',
+  CREAM_MUTED: '#EDE4D9',
+  CRIMSON_PRIMARY: '#B91F35',
+  CRIMSON_DARK: '#8F1428',
+  CRIMSON_HOVER: '#A3192D',
+  CRIMSON_SOFT: '#F7E3E5',
+  BLACK_PRIMARY: '#151515',
+  BLACK_SURFACE: '#202020',
+  BLACK_BORDER: '#303030',
+});
