@@ -33,8 +33,15 @@ async function bootstrap() {
   const shutdown = async (signal) => {
     logger.info({ signal }, 'Graceful shutdown initiated');
     if (reminderTimer) clearInterval(reminderTimer);
+    const forceTimer = setTimeout(() => {
+      logger.error('Graceful shutdown timed out; forcing exit');
+      process.exit(1);
+    }, 10_000);
+    forceTimer.unref();
+
     server.close(async () => {
       await disconnectDatabase();
+      clearTimeout(forceTimer);
       process.exit(0);
     });
   };

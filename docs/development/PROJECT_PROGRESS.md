@@ -1,7 +1,7 @@
 # FleetSphere 2.0 — Project Progress
 
 ## Current Phase
-Phase 7: Quality, Verification & Release Preparation (Completed locally; ready for staging/production deployment).
+Phase 8: Staging Deployment & Production Readiness Audit (Completed locally; cloud rollout checklist and deployment manifests prepared).
 
 ## Completed Work
 - **Phase 0**: Monorepo workspaces (`shared`, `server`, `client`), fresh Git repository on `main`, `.gitignore`, `.env.example`, shared constants (`shared/constants.js`), system architecture and API documentation.
@@ -21,10 +21,11 @@ Phase 7: Quality, Verification & Release Preparation (Completed locally; ready f
 ## Tests Executed
 - `npm run lint --workspace=server` — Passed (0 errors)
 - `npm run lint --workspace=client` — Passed (0 errors)
-- `npm run test --workspace=server` — Passed (3 test files, 11 integration & hardening tests)
+- `npm run test --workspace=server` — Passed (3 test files, 12 integration & hardening tests)
 - `npm run test --workspace=client` — Passed (1 test file, 4 React Testing Library tests)
 - `npm run test:e2e` — Passed (1 full multi-role Playwright E2E scenario in Chrome)
-- `npm run build --workspace=client` — Passed (`vite build` production bundle)
+- `npm run build --workspace=client` — Passed (`vite build` chunked production bundle, 0 warnings)
+- `node scripts/staging-smoke.mjs` against `NODE_ENV=production` API — Passed (`/health/live`, `/health/ready`, Helmet headers, `401` auth gate)
 
 ## Known Defects
 - None open in verified local test suites. See `docs/development/KNOWN_LIMITATIONS.md` for credential-dependent external integrations and standalone vs replica-set MongoDB topology notes.

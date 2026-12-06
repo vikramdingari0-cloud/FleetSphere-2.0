@@ -61,6 +61,32 @@ export function createApp() {
   app.use(sanitizeRequestMiddleware);
   app.use('/api/v1', apiRateLimiter);
 
+  app.get('/api/v1/health/live', (_req, res) => {
+    return res.status(200).json({
+      success: true,
+      data: {
+        service: 'fleetsphere-api',
+        status: 'alive',
+        uptimeSeconds: Math.round(process.uptime()),
+        timestamp: new Date().toISOString(),
+      },
+    });
+  });
+
+  app.get('/api/v1/health/ready', (_req, res) => {
+    const dbReady = mongoose.connection.readyState === 1;
+    return res.status(dbReady ? 200 : 503).json({
+      success: dbReady,
+      data: {
+        service: 'fleetsphere-api',
+        status: dbReady ? 'ready' : 'degraded',
+        database: dbReady ? 'connected' : 'disconnected',
+        storageProvider: env.STORAGE_PROVIDER,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  });
+
   app.get('/api/v1/health', (_req, res) => {
     const dbReady = mongoose.connection.readyState === 1;
     return res.status(dbReady ? 200 : 503).json({
@@ -74,8 +100,10 @@ export function createApp() {
     });
   });
 
-  app.get('/api/v1/openapi.json', (_req, res) => res.json(openApiSpec));
-  app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+  if (env.ENABLE_SWAGGER) {
+    app.get('/api/v1/openapi.json', (_req, res) => res.json(openApiSpec));
+    app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+  }
 
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/organizations', organizationRoutes);

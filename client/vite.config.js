@@ -13,9 +13,22 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    chunkSizeWarningLimit: 1100,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom', '@tanstack/react-query'],
+          'vendor-forms': ['react-hook-form', '@hookform/resolvers', 'zod', 'axios'],
+          'vendor-charts': ['recharts'],
+          'vendor-maplibre': ['maplibre-gl'],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['./src/tests/setup.js'],
+    setupFiles: './src/tests/setup.js',
   },
 });

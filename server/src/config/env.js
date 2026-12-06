@@ -34,6 +34,10 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
   SMTP_FROM: z.string().default('no-reply@fleetsphere.local'),
+  ENABLE_SWAGGER: z
+    .string()
+    .optional()
+    .transform((v) => (v === undefined ? true : v === 'true')),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -46,11 +50,21 @@ if (!parsed.success) {
 const env = parsed.data;
 
 if (env.NODE_ENV === 'production') {
+  const weakPrefixes = ['dev-', 'replace-with-'];
   if (
-    env.JWT_ACCESS_SECRET.startsWith('dev-') ||
-    env.JWT_REFRESH_SECRET.startsWith('dev-')
+    env.JWT_ACCESS_SECRET.length < 32 ||
+    env.JWT_REFRESH_SECRET.length < 32 ||
+    weakPrefixes.some((p) => env.JWT_ACCESS_SECRET.startsWith(p) || env.JWT_REFRESH_SECRET.startsWith(p))
   ) {
-    throw new Error('Production deployment requires explicit JWT_ACCESS_SECRET and JWT_REFRESH_SECRET.');
+    throw new Error(
+      'Production deployment requires explicit non-default JWT_ACCESS_SECRET and JWT_REFRESH_SECRET (>= 32 chars).'
+    );
+  }
+  if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {
+    throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be distinct in production.');
+  }
+  if (env.STORAGE_PROVIDER === 's3' && (!env.S3_BUCKET || !env.S3_ACCESS_KEY_ID || !env.S3_SECRET_ACCESS_KEY)) {
+    throw new Error('STORAGE_PROVIDER=s3 requires S3_BUCKET, S3_ACCESS_KEY_ID, and S3_SECRET_ACCESS_KEY.');
   }
 }
 

@@ -141,4 +141,15 @@ describe('Hardening: Idempotency, Cookie Origin CSRF, Document Isolation & Retry
     expect(stored.attempts).toBe(2);
     expect(stored.result).toEqual({ processed: 4 });
   });
+
+  it('exposes liveness/readiness health endpoints and Helmet security headers', async () => {
+    const live = await request(app).get('/api/v1/health/live');
+    expect(live.status).toBe(200);
+    expect(live.headers['x-content-type-options']).toBe('nosniff');
+    expect(live.headers['x-powered-by']).toBeUndefined();
+
+    const ready = await request(app).get('/api/v1/health/ready');
+    expect(ready.status).toBe(200);
+    expect(ready.body.data.database).toBe('connected');
+  });
 });
