@@ -1,6 +1,6 @@
 /**
  * Staging / Local Production Readiness Smoke Script.
- * Verifies health endpoints, security headers, OpenAPI readiness, and unauthenticated protection.
+ * Verifies health liveness/readiness, Helmet security headers, and authentication enforcement on protected routes.
  * Usage: API_BASE_URL=http://localhost:5000/api/v1 node scripts/staging-smoke.mjs
  */
 const baseUrl = (process.env.API_BASE_URL || 'http://localhost:5000/api/v1').replace(/\/$/, '');

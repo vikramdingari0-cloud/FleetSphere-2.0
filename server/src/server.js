@@ -6,7 +6,9 @@ import { runExpiryReminderSweep } from './jobs/expiryReminderJob.js';
 import { runJobWithRetry } from './jobs/jobRunner.js';
 
 async function bootstrap() {
-  await connectDatabase(env.MONGODB_URI);
+  await connectDatabase(env.MONGODB_URI, {
+    requireTransactions: env.REQUIRE_MONGODB_TRANSACTIONS,
+  });
   const app = createApp();
 
   if (env.NODE_ENV === 'production' && env.STORAGE_PROVIDER === 'local') {

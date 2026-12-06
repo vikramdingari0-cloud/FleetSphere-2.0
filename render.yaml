@@ -9,8 +9,12 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: APP_ENV
+        value: production
       - key: PORT
         value: 5000
+      - key: REQUIRE_MONGODB_TRANSACTIONS
+        value: "true"
       - key: CLIENT_ORIGIN
         sync: false
       - key: MONGODB_URI

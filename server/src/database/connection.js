@@ -1,9 +1,14 @@
 import mongoose from 'mongoose';
+import env from '../config/env.js';
 import logger from '../utils/logger.js';
 
 let transactionsSupported = false;
+let transactionsRequired = false;
 
-export async function connectDatabase(uri) {
+export async function connectDatabase(uri, options = {}) {
+  const requireTransactions =
+    options.requireTransactions ?? env.REQUIRE_MONGODB_TRANSACTIONS ?? false;
+
   mongoose.set('strictQuery', true);
   await mongoose.connect(uri, {
     maxPoolSize: 20,
@@ -14,16 +19,26 @@ export async function connectDatabase(uri) {
     const admin = mongoose.connection.db.admin();
     const hello = await admin.command({ hello: 1 });
     transactionsSupported = Boolean(hello.setName || hello.msg === 'isdbgrid');
-    if (transactionsSupported) {
-      logger.info('MongoDB connected with replica-set transaction support');
-    } else {
-      logger.warn(
-        'MongoDB connected in standalone mode; multi-document transactions inactive (use replica set / Atlas in production)'
-      );
-    }
   } catch (err) {
     transactionsSupported = false;
-    logger.warn({ err }, 'Could not detect MongoDB replica-set topology');
+    logger.warn({ err: { message: err?.message } }, 'Could not detect MongoDB replica-set topology');
+  }
+
+  transactionsRequired = Boolean(requireTransactions);
+
+  if (transactionsRequired && !transactionsSupported) {
+    await disconnectDatabase();
+    throw new Error(
+      'MongoDB transactions are required (REQUIRE_MONGODB_TRANSACTIONS=true), but the connected MongoDB server is standalone. Configure a replica set or MongoDB Atlas cluster.'
+    );
+  }
+
+  if (transactionsSupported) {
+    logger.info('MongoDB connected with replica-set transaction support');
+  } else {
+    logger.warn(
+      'MongoDB connected in standalone mode; multi-document transactions inactive (allowed in local development/test only)'
+    );
   }
 
   return mongoose.connection;
@@ -34,18 +49,32 @@ export async function disconnectDatabase() {
     await mongoose.disconnect();
   }
   transactionsSupported = false;
+  transactionsRequired = false;
 }
 
 export function isTransactionsSupported() {
   return transactionsSupported;
 }
 
+export function isTransactionsRequired() {
+  return transactionsRequired;
+}
+
 /**
- * Runs an operation inside a MongoDB transaction when replica set is available,
- * or directly without a session on standalone topologies.
+ * Runs an operation inside a MongoDB transaction when replica set is available.
+ * In development/test standalone mode (when transactions are not required), executes work(null).
+ * Never silently downgrades to work(null) when transactions are required or in production.
  */
-export async function withTransaction(work, maxRetries = 3) {
+export async function withTransaction(work, maxRetries = 3, options = {}) {
+  const requireTx =
+    options.requireTransactions ?? (transactionsRequired || env.NODE_ENV === 'production');
+
   if (!transactionsSupported) {
+    if (requireTx) {
+      throw new Error(
+        'MongoDB multi-document transactions are required but unavailable on the current connection'
+      );
+    }
     return work(null);
   }
 
